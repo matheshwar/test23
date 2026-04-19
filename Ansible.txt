@@ -1,0 +1,348 @@
+Ansible - Configuration Management
+Ansible is an agentless, declarative, and idempotent tool used for configuration management, application deployment, and orchestration.
+
+
+1. Configuration Management naa enna?
+Configuration management na system oda state ah manage panradhu. Example:
+
+Software install panradhu
+Configuration files update panradhu
+Services start/stop panradhu
+Users create/delete panradhu
+Manual ah panna time waste + error varum. Ansible ah use panna automate panna mudiyum.
+
+
+2. Ansible Architecture
+Control Node → Ansible run agura system (e.g., Laptop, Server)
+Managed Nodes → Configure panna pora systems (e.g., Remote servers)
+Inventory → List of managed nodes (inventory.ini)
+Playbook → YAML file with automation tasks (.yml)
+Modules → Ready-made functions (like apt, yum, service)
+Ad-hoc Commands → One-time commands
+
+
+3. How Ansible Works?
+Ansible control node → SSH → Managed nodes → Executes tasks
+
+Ansible uses SSH for Linux & WinRM for Windows. No agent needed (like Puppet/Chef).
+
+
+
+
+5. Writing a Playbook
+Example: Install Nginx
+
+yaml
+Copy
+Edit
+- name: Install Nginx
+  hosts: web
+  become: yes
+  tasks:
+    - name: Install Nginx
+      apt:
+        name: nginx
+        state: present
+
+    - name: Start Nginx
+      service:
+        name: nginx
+        state: started
+Run it:
+
+sh
+Copy
+Edit
+ansible-playbook -i inventory.ini nginx.yml
+
+
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+🔥 Ansible-na enna?
+👉 Manual-a panna vendiya system setup tasks-ah automatic-a panna use panradhu.
+Example:
+Server-la Docker install panna
+App deploy panna
+Nginx configure panna
+File copy panna
+
+Idhellam neenga SSH la pona pannuvenga illa? Ansible use pannina, oru playbook la eluthiduva, adhu 100 machines kooda same-a nadathidum!
+
+🤖 Ansible Epdi Work Agum?
+Component	Explanation in Tamil
+Controller	Ansible install pannirukkura oru system
+Inventory	Endha server la work panna porom nu list
+Playbook	YAML format la kudukkura instruction file
+Modules		Pre-built commands — install, copy, run etc.
+SSH		Idha base-a vechi than remote machine connect agum (agent illa)
+
+✅ Example – Oru Playbook (Nginx install):
+
+- name: Nginx install pannalam
+  hosts: webserver
+  become: true
+  tasks:
+    - name: Install Nginx
+      apt:
+        name: nginx
+        state: present
+
+    - name: Start pannalam Nginx-a
+      service:
+        name: nginx
+        state: started
+💡 En Ansible katrukanum?
+Interview la neraya ketkuraanga
+Manual mistakes avoid pannalam
+Fast-a 10 system la same setup pannalaam
+GitHub Actions / Jenkins kooda Ansible integrate panna mudiyum
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+🧠 What is Ansible Inventory?
+Inventory means:
+"List of servers (hosts) where you want to run your Ansible commands or playbooks."
+
+📁 Inventory File Format
+Ansible default-a inventory file-a /etc/ansible/hosts la theduvum. But neenga custom file use pannalaam (like inventory.ini or hosts.yaml).
+
+🧾 INI Format Example (most common):
+[web]
+192.168.1.10
+192.168.1.11
+
+[db]
+192.168.1.20
+
+[all:vars]
+ansible_user=ubuntu
+ansible_ssh_private_key_file=~/.ssh/id_rsa
+
+Explanation:
+[web] → group name
+192.168.1.10, etc. → IPs of hosts
+
+[all:vars] → common variables for all hosts (like username, SSH key path)
+
+📘 YAML Format (alternative way):
+all:
+  hosts:
+    server1:
+      ansible_host: 192.168.1.10
+    server2:
+      ansible_host: 192.168.1.11
+  children:
+    web:
+      hosts:
+        server1:
+        server2:
+    db:
+      hosts:
+        dbserver:
+          ansible_host: 192.168.1.20
+YAML is more structured but INI is easier for beginners.
+
+🛠️ How to Use It?
+ansible -i inventory.ini all -m ping
+-i → inventory file
+all → target all hosts
+-m ping → use the ping module (test connection)
+
+📌 Common Inventory Variables:
+Variable Name			Use
+ansible_host			IP or hostname
+ansible_user			SSH username
+ansible_ssh_private_key_file	Path to SSH key
+ansible_port			SSH port (default is 22)
+ansible_connection		Connection type (default: SSH)
+
+🔥 Example Use Case:
+You have 5 servers (2 web, 2 API, 1 DB). You group and manage them easily like this:
+[web]
+web1 ansible_host=1.2.3.4
+web2 ansible_host=1.2.3.5
+
+[api]
+api1 ansible_host=1.2.3.6
+api2 ansible_host=1.2.3.7
+
+[db]
+db1 ansible_host=1.2.3.8
+------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+🔢 1. Grouping in Ansible Inventory
+Grouping na — multiple servers-a oru group la podradhu, so we can run playbooks for that group.
+
+🧾 Example:
+[web]
+web1 ansible_host=192.168.1.10
+web2 ansible_host=192.168.1.11
+
+[db]
+db1 ansible_host=192.168.1.20
+
+[web] group-la 2 web servers
+[db] group-la 1 database server
+
+Playbook la hosts: web nu kudutha, adhu web1 and web2 la run agum.
+
+
+🧬 2. Parent-Child Relationship (Group of Groups)
+Sometimes you need to combine groups.
+
+Example:
+web servers group
+db servers group
+
+But both together should be under a parent group: production
+
+🧾 Example INI:
+[web]
+web1 ansible_host=192.168.1.10
+web2 ansible_host=192.168.1.11
+
+[db]
+db1 ansible_host=192.168.1.20
+
+[production:children]
+web
+db
+
+🧠 Now, production is a parent group.
+If you run playbook on production, it will run on all web and db servers.
+
+🧾 Same in YAML Format:
+all:
+  children:
+    web:
+      hosts:
+        web1:
+          ansible_host: 192.168.1.10
+        web2:
+          ansible_host: 192.168.1.11
+    db:
+      hosts:
+        db1:
+          ansible_host: 192.168.1.20
+    production:
+      children:
+        web:
+        db:
+
+📌 Bonus: Group Variables (per group)
+[web]
+web1
+web2
+
+[web:vars]
+ansible_user=ubuntu
+ansible_port=22
+Idhu web group ku common variables. So in playbook la individual host ku mention pannave thevaila.
+
+✅ Real-Life Use Case:
+Imagine:
+You have dev servers, staging servers, production servers.
+Inside each: app, db, cache
+
+Use parent-child structure like:
+[dev:children]
+dev_app
+dev_db
+
+[staging:children]
+staging_app
+staging_db
+
+[prod:children]
+prod_app
+prod_db
+Very easy to target only what you want: ansible-playbook -i inventory.ini -l prod deploy.yml
+------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+🧠 What Are Ansible Variables?
+Variables are like containers to store values — like usernames, versions, ports, file paths, etc.
+
+👉 Example:
+vars:
+  app_port: 8080
+  nginx_package: nginx
+
+
+Use it in tasks like this:
+- name: Install nginx
+  apt:
+    name: "{{ nginx_package }}"
+    state: present
+
+
+📚 Where You Can Define Variables?
+Type			Description				Example
+Inline vars		Inside playbook				vars: section
+Host/group vars		Based on inventory group or host	group_vars/web.yml
+Extra vars		Passed via CLI				-e "var=value"
+Facts			Auto-collected info from host		ansible_facts
+Register variable	Output from a task			register: result
+Defaults		Inside roles (lowest priority)		defaults/main.yml
+
+🧾 1. Defining in Playbook (inline):
+- name: Example with variables
+  hosts: web
+  vars:
+    app_port: 8080
+    server_name: "my-app.local"
+  tasks:
+    - name: Print the server name
+      debug:
+        msg: "Server name is {{ server_name }}"
+
+
+🧾 2. Group Variables (group_vars/web.yml):
+# File: group_vars/web.yml
+nginx_package: nginx
+Ansible automatically picks this if your group is web.
+
+🧾 3. Host Variables (host_vars/web1.yml):
+# File: host_vars/web1.yml
+custom_port: 3000
+Only applies for web1.
+
+🧾 4. Passing via CLI (extra vars):
+ansible-playbook site.yml -e "username=ubuntu"
+High priority — overrides everything.
+
+🧾 5. Registering Output (task result):
+- name: Check if file exists
+  stat:
+    path: /etc/nginx/nginx.conf
+  register: nginx_file
+
+- name: Show result
+  debug:
+    msg: "Exists? {{ nginx_file.stat.exists }}"
+
+
+🧾 6. Using Facts (auto-collected):
+- name: Print OS
+  debug:
+    msg: "OS is {{ ansible_facts['distribution'] }}"
+Facts include:
+IP address
+Hostname
+Memory
+OS
+
+Use: ansible -m setup all to see full list.
+
+🧠 Variable Precedence (Priority Order — High to Low):
+Extra vars (CLI) >
+Task vars >
+Block vars >
+Role vars >
+Inventory host vars >
+Inventory group vars >
+Playbook vars >
+Role defaults
+------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+

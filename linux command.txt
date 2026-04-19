@@ -1,0 +1,287 @@
+🔹 File & Directory Commands
+Command	Abbreviation			Explanation
+ls	list				List files and directories
+cd	change directory		Move between directories
+pwd	print working directory		Shows your current path
+mkdir	make directory			Create a new directory
+rmdir	remove directory		Delete empty directory
+rm	remove				Delete files or directories
+cp	copy				Copy files or directories
+mv	move				Move/rename files or directories
+touch	-				Create empty file
+cat	concatenate			View or combine files
+nano, vi, vim	-			Edit files in terminal
+tree	-				Show directory structure (tree view)
+stat	-				Display detailed file info
+file	-				Tells file type
+
+🔹 User & Permission Commands
+Command	Abbreviation			Explanation
+whoami	-				Shows current user
+id	-				Show user ID, group ID
+sudo	superuser do			Run as admin/root
+su	substitute user			Switch to another user
+chmod	change mode			Change file permissions
+chown	change ownership		Change owner of file/dir
+groups	-				Show groups of current user
+passwd	password			Change user password
+
+🔹 Process Management
+Command	Abbreviation			Explanation
+ps	process status			List running processes
+top	-				Real-time process monitoring
+htop	-				Advanced top (need to install)
+kill	-				Kill process by PID
+killall	-				Kill by process name
+nice / renice	-			Set process priority
+jobs	-				Show background jobs
+fg	foreground			Bring job to foreground
+bg	background			Resume job in background
+
+🔹 Networking Commands
+Command		Abbreviation		Explanation
+ping		-			Test network connection
+ifconfig / ip a	interface config	Show IP address
+ip r		IP route		Show routing table
+netstat		network statistics	Show network connections
+ss		socket statistics	Faster replacement for netstat
+curl		client URL		Make HTTP requests
+wget		web get			Download files from internet
+hostname	-			Show system hostname
+nmap		network mapper		Scan ports on target IP
+traceroute	-			Show path packets take
+
+🔹 Disk & Storage
+Command	Abbreviation	Explanation
+df -h	disk free	Show free space on mounted drives
+du -sh	disk usage	Show size of directory or file
+mount	-	Mount a filesystem
+umount	-	Unmount filesystem
+lsblk	list block	Show disks and partitions
+fdisk	-	Partition disk (legacy)
+blkid	block ID	Show block device UUIDs
+
+🔹 Search & Filters
+Command	Abbreviation	Explanation
+find	-	Find files by name, size, etc.
+locate	-	Fast file finder (uses database)
+grep	global regex print	Search inside files
+cut	-	Cut sections from lines of files
+sort	-	Sort lines
+uniq	unique	Remove duplicate lines
+wc	word count	Count lines, words, characters
+head	-	First few lines of file
+tail	-	Last few lines of file
+xargs	-	Execute commands on input
+tee	-	Redirect output to file and screen
+
+🔹 System & Logs
+Command	Abbreviation	Explanation
+uname -a	unix name	System info
+uptime	-	Show system running time
+dmesg	display message	Kernel log messages
+journalctl	-	View system logs
+free -h	-	Show memory usage
+vmstat	virtual memory stat	Memory, CPU usage
+iostat	IO stats	Show disk I/O performance
+
+🔹 Package Management
+(Depends on your distro)
+
+Command	OS	Explanation
+apt, apt-get	Debian/Ubuntu	Install/remove packages
+yum, dnf	RHEL/CentOS/Fedora	Install/remove packages
+pacman	Arch Linux	Package manager
+snap	Ubuntu	Install snap apps
+flatpak	-	Install flatpak apps
+
+🔹 Archive & Compression
+Command	Abbreviation	Explanation
+tar	tape archive	Archive/unarchive files
+gzip, gunzip	GNU zip	Compress/decompress
+zip, unzip	-	Compress/decompress
+xz, unxz	-	High compression
+
+🔹 Permissions Symbols
+Symbol	Meaning
+r	read
+w	write
+x	execute
+-	no permission
+
+🔹 Miscellaneous
+Command	Explanation
+history	Shows command history
+alias	Create shortcut for commands
+date	Shows current date/time
+cal	Displays calendar
+echo	Prints text
+clear	Clears terminal
+man <command>	Opens manual for a command
+sleep	Wait for a certain time
+watch	Run a command every few seconds
+
+🔹 Bonus: Redirection & Pipes
+Symbol	Meaning
+>	Redirect output to file (overwrite)
+>>	Append output to file
+<	Input from file
+`	`
+
+----------------------------------------------------------------
+
+🔹 Advanced File Handling
+Command	Meaning
+basename	Removes path and shows filename only
+dirname	Removes filename and shows path only
+readlink -f	Shows absolute path of a file
+realpath	Same as readlink -f
+file	Tells the file type
+strings	Extracts printable strings from binary files
+xxd	Shows hexdump of file
+
+🔹 Symbolic & Hard Links
+Command	Meaning
+ln file1 file2	Create hard link
+ln -s target linkname	Create symbolic (soft) link
+
+🔹 Compression Tools
+Command	Explanation
+bzip2, bunzip2	Compress / Decompress
+xz, unxz	High-compression
+tar -czf	Create tar.gz archive
+tar -xzf	Extract tar.gz archive
+
+🔹 Disk & Mount Tools
+Command	Explanation
+mount	Mount filesystem
+umount	Unmount filesystem
+lsblk	List block devices
+blkid	Show UUID of devices
+df -h	Disk space free (human-readable)
+du -sh folder/	Size of folder
+
+🔹 Crontab (Scheduled Tasks)
+Command	Explanation
+crontab -e	Edit cron jobs
+crontab -l	List cron jobs
+crontab -r	Remove cron jobs
+
+🧠 Example:
+
+bash
+Copy
+Edit
+*/5 * * * * echo "hi" >> /tmp/hi.txt
+→ Runs every 5 minutes.
+
+🔹 Service & Systemctl
+Command	Explanation
+systemctl start nginx	Start service
+systemctl stop nginx	Stop service
+systemctl restart nginx	Restart service
+systemctl status nginx	Status check
+systemctl enable nginx	Auto-start at boot
+systemctl disable nginx	Disable auto-start
+
+🔹 User Management
+Command	Explanation
+adduser username	Add new user
+passwd username	Set/change password
+usermod -aG group user	Add user to group
+deluser username	Delete user
+groupadd groupname	Create group
+
+🔹 Firewall Commands
+Command	Explanation
+ufw enable	Enable firewall
+ufw allow 22	Allow SSH port
+ufw status	View status
+ufw delete allow 22	Remove rule
+
+🔹 Arch Linux (pacman)
+Command	Explanation
+pacman -S package	Install package
+pacman -R package	Remove package
+pacman -Syu	Update system
+pacman -Qs keyword	Search package
+
+🔹 Other Cool Tools
+Command	Use
+tldr <cmd>	Simple examples for any command (needs install)
+alias gs='git status'	Create custom command
+uptime	How long system is on
+hostnamectl	Set system hostname
+
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+
+
+1. ip a → View IP addresses
+ip a
+
+Shows all network interfaces, their IP addresses, MAC addresses, and status.
+Use this to check: “What IP does my system have?”
+
+2. ip r or ip route → View routing table
+ip r
+Shows default gateway, local routes, and network interfaces.
+
+3. ping → Test connectivity
+ping google.com
+ping 8.8.8.8
+Sends ICMP echo request.
+✅ Use to check: “Am I connected to network/internet?”
+
+4. traceroute → Show path of packets
+traceroute google.com
+Shows all routers your request passes through to reach destination.
+Useful for diagnosing where a network connection is failing.
+
+5. netstat (or ss) → View active connections & listening ports
+netstat -tuln
+ss -tuln
+Shows all TCP/UDP ports being used and who is connected.
+
+Check if a service is running or port is open.
+
+6. dig / nslookup → DNS lookups
+dig google.com
+nslookup google.com
+Shows the IP address of a domain.
+
+Use to debug DNS resolution issues.
+
+7. curl → Make HTTP requests from terminal
+curl http://example.com
+Check if a web service is responding properly.
+
+8. wget → Download files via HTTP/FTP
+wget https://example.com/file.zip
+Useful in scripts or downloading from servers.
+
+9. tcpdump → Capture network packets (advanced)
+sudo tcpdump -i eth0
+Live packet sniffer — shows packets going in and out of an interface.
+
+10. nmcli → Network Manager CLI
+nmcli device status
+nmcli con show
+Used in distros like Ubuntu to manage WiFi, Ethernet, and connections.
+
+11. ifconfig (older alternative to ip a)
+ifconfig
+Still used in older systems.
+
+12. iptables / ufw → Firewall control
+sudo iptables -L
+sudo ufw status
+See firewall rules.
+
+13. hostname & hostname -I
+hostname         # system hostname
+hostname -I      # IP address
+------------------------------------------------------------------------------------------------------------------------------------------------------------
+

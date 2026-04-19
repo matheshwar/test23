@@ -1,0 +1,191 @@
+<block><parameters>{
+   key1=value1
+   key2=value2  
+}
+
+
+🟢 Basic Terraform Commands
+Command	Description
+terraform version	Terraform version check panna
+terraform init	Terraform project initialize panna
+terraform plan	Changes preview panna (dry-run)
+terraform apply	Infrastructure create/update panna
+terraform apply -auto-approve	Approval without prompt apply panna
+terraform destroy	Infrastructure delete panna
+
+
+
+🟠 Terraform State Commands
+Command	Description
+terraform show	Terraform state details check panna
+terraform state list	Terraform-la created resources list panna
+terraform state show <resource>	Specific resource details view panna
+terraform state mv <old> <new>	Resource name move panna
+terraform state rm <resource>	Resource remove panna
+
+
+
+🔴 Terraform Workspace Commands
+Command	Description
+terraform workspace list	Workspaces list panna
+terraform workspace new <name>	New workspace create panna
+terraform workspace select <name>	Workspace switch panna
+terraform workspace delete <name>	Workspace delete panna
+
+
+
+⚡ Terraform Debugging & Formatting
+Command	Description
+terraform fmt	Code formatting correct panna
+terraform validate	Syntax correct-a iruka check panna
+terraform graph	Dependency graph generate panna
+TF_LOG=DEBUG terraform apply	Debug logs enable panna
+
+
+
+🚀 Advanced Terraform Commands
+Command	Description
+terraform import <resource> <id>	Existing AWS/GCP resources Terraform-ku import panna
+terraform output	Terraform outputs view panna
+terraform refresh	State update panna
+terraform taint <resource>	Resource force re-create panna
+terraform untaint <resource>	Taint remove panna
+terraform init -upgrade	Provider latest version update panna
+
+
+
+
+
+------------------------------------------------------------------------------
+
+
+Multiple Providers
+
+resource "local_file" "pet" {
+	filename = "/root/pets.txt"
+	content = "we love pets!"
+}
+
+Untill now we have been making use of a single provider called "local" to deploy
+a local file and the system . Terraform also supports the use of multiple 
+providers within the same configuration 
+
+Lets make use of another provider called random
+
+Let us see how to use this provider ans create a resources called random_pet
+this resource type will generate pet name when applied
+
+resource "local_file" "pet" {
+	filename = "/root/pets.txt"
+	content = "we love pets!"
+}
+
+resource "random_pet" "my-pet" {
+	prefix = "Mrs"
+	separator = "."
+	length = "1"
+}
+
+
+
+
+
+
+----------------------------------------------------------------
+
+
+
+
+📌 What is Terraform?
+🔹 Terraform is an Infrastructure as Code (IaC) tool
+Terraform helps you create, manage, and automate cloud infrastructure using simple configuration files.
+
+💡 Example: Instead of manually creating AWS EC2 instances, databases, and networks, you write a Terraform script that does it for you in one command.
+
+
+
+
+
+🔹 Why Use Terraform?
+✅ Automates infrastructure – No need to click buttons in AWS/GCP.
+✅ Version control – Infrastructure changes are tracked like code.
+✅ Reusable & Scalable – You can replicate setups in seconds.
+✅ Supports multiple cloud providers – AWS, Azure, GCP, Kubernetes, etc.
+
+
+
+🔹 Terraform Workflow
+1️⃣ Write infrastructure code in .tf files.
+2️⃣ Initialize Terraform with terraform init.
+3️⃣ Plan to preview changes using terraform plan.
+4️⃣ Apply to create/update infrastructure using terraform apply.
+5️⃣ Destroy to remove everything using terraform destroy.
+
+
+
+
+🔹 Basic Terraform Example (Create AWS EC2 Instance)
+h
+Copy
+Edit
+provider "aws" {
+  region = "us-east-1"
+}
+
+resource "aws_instance" "my_instance" {
+  ami           = "ami-12345678"   # Replace with a valid AMI ID
+  instance_type = "t2.micro"
+}
+
+
+
+
+
+
+
+provider "aws" {
+  region = "us-east-1"
+}
+data "aws_ami" "ubuntu_latest" {
+  most_recent = true
+  owners = ["amazon"]
+  filter {
+    name = "name"
+    values = ["ubuntu/images/hvm-ssd/ubuntu-*-amd64-server-*"]
+  }
+}
+resource "aws_instance" "example" {
+  ami = data.aws_ami.ubuntu_latest.id
+  instance_type = "t2.micro"
+  tags = {
+    name = "my example"
+  }
+
+
+}
+output "instance_ip" {
+  value = aws_instance.example.public_ip
+}
+
+
+
+---------------------------------------------------------------------
+
+terraform remote state
+
+terraform {
+  backend "s3" {
+    bucket         = "my-terraform-state-bucket"    # S3 bucket name
+    key            = "dev/project/terraform.tfstate" # folder/file name in S3
+    region         = "us-east-1"                    # region
+    dynamodb_table = "terraform-locks"              # DynamoDB table
+    encrypt        = true                           # encrypt state file
+  }
+}
+
+----------------------------------------------------------------
+
+Terrafor with AWS
+
+AWS CLI
+aws comand subcommand [option and parameter]

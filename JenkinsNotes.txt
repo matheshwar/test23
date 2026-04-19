@@ -1,0 +1,44 @@
+How Jenkins works
+
+The developer pushes code  -> git repo -> jenkins keeps an eye of the repository 
+
+whenever there is a change in that repo it automatically pulls or clones the repo
+
+clone repo -> build/compile -> if error occurs it will tell to the developer
+
+
+
+__________________________________________________________________________________
+
+JENKINS CORE CONCEPT
+
+Jobs
+define specific task such as compiling code,running test or deploying to an environment
+
+Builds
+Each execution of a job with jenkins maintaining a history for troubleshooting
+
+Freestyle Project
+the default project type , offering flexible job definitions
+
+Pipelines
+Chain jobs together to automate task from development to deployment 
+
+
+
+
+
+______________________________________________________________________________
+
+
+Jenkins Job
+
+Compile -> test -> deploy to staging -> Deploy to production
+
+
+Freestyle Project
+
+You go into the gooey of jenkins and you provide these set of instruction that
+you'd want
+Generally we like to define our pipeline or a job in code
+

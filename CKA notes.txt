@@ -1,0 +1,526 @@
+
+			Core Concepts
+K8s Architecture 
+
+Nodes - Master Node, Worker Node
+ETCD,SCHEDULERS, CONTROLLERS,Kube Api-Server , Container-Runtime
+
+The Kubernetes cluster consists of a set of nodes which may be physical or 
+virtual on-premise or on cloud that host application in form of containers.
+
+The worker nodes in the cluster are ships that can load containers, But somebody
+needs to load the containers on the ships and not just load plan how to load 
+identify the right ship store information about the ship monitor and track the
+location of the container on the ship manage the whole loading process etc --
+-This is done by the control ship that host different offices and departments
+monitoring department, communication equipments cranes for moving container
+between ship etc. The control ships relate to Master node in the K8s cluster
+the master node is responsible for managing the K8s cluster storing the diff
+nodes planning which containers cause where monitoring the nodes and containers 
+on them. 
+
+The Master node does all of these using a set of components together known as
+controlplane components 
+
+
+
+Now they are many containers loaded and unloaded from the ships on a daily basis
+And so you need to maintain information about the different ships what container
+is on which ship and what time it was loaded.
+
+all of these are stored in a Highly available key value store known as Etcd.
+
+the Etcd is a database that stores info in a key-value format.
+
+
+
+When ships arrive you load containers on them using cranes ,the cranes identify the 
+containers thatt need to be placed on the ships 
+
+It identifies the right ship based on its size and capacity of no.of containers
+already on the ship and any other condition such as the destination of the ship
+The type of containers it is allowed to carry. -- So the schedulers in a k8s
+cluster as scheduler identifies the right node to place a container on based on 
+the containers, resource requirements the worker nodes capacity or any other
+policies or constraints such as taints and toleration or node affinity
+
+
+
+
+Controllers
+ In K8s we have controllers available that take care of diff areas
+The node-controller takes care of nodes . They are responsible for onboarding
+new nodes to the cluster handling situation where nodes become unavailable or 
+get destroyed and 
+
+the replication controller ensures that the desired no.of.containers are 
+running at all times in your replication group
+
+
+Kube Api-Server
+The kube api-server is the primary management component of kubernetes.
+the kube api-serrver is responsible for orchestrating all operation within
+the cluster. It exposes the k8s api which is used by externals users to perform
+management operations on the cluster as well as the various controller to monitor
+the state of the cluster and make the necessary changes as required and by the 
+worker nodes to communicate with the server ...
+
+
+
+Kubelet
+
+Now every ship has a captain, The captain is responsible for managing all 
+activities on these ships.
+
+The captain is responsible for liaising with the master ships starting with
+letting the master ship know that they are interested in joining the group
+receiving information about the containers to be loaded on the ship and
+loading the appropriate containers as required sending reports back to the 
+master about the status of this ship and the status of the containers on the
+ship etc.
+
+
+A Kubelet is an agent that runs on each node in a cluster . It listens for
+instruction from the kupe-api server and deploys or destroys containers
+on the nodes as required.
+
+The kupe-api server periodically fetches reports from the kubelet to monitor
+the state of nodes and containers on them 
+
+The kubelet was more of a captain on that ship that manages containers on the ship.
+But the application running on the  worker nodes need to be able to communicate
+with each other
+
+
+
+For Example you might have a web server running inone container on one of node  
+and a database serrver running on the another container on the another node.
+
+How would the web server reach the database server on the other node 
+
+Communication between worker nodes are enabled by another component that runs on 
+the worker node known as the kube-proxy
+
+The Kube-proxy serrvice ensures that the necessary rules are in place on the
+worker nodes to allow the containers runnning on them each other 
+
+
+
+MASTER NODE 
+ETCD CLUSTER
+KUBE-APISERVER
+KUBE CONTROLLER MANAGER
+KUBE-SCHEDULER
+
+WORKER NODE
+KUBE-PROXY
+KUBELET
+CONTAINER-RUNTIME 
+
+
+
+-------------------------------------------------------------------------------------------------------
+
+
+ETCD in Kubernetes
+
+The Etcd datastore stores the information regarding the cluster such as the 
+nodes, pods, configs,secrets, accounts,roles,bindings and others
+
+Every information you see when you run the kubectl get command is from the ETCD
+server. Every Change you make to your cluster, such as adding additional nodes,
+deploying nodes, deploying pods or replicas sets are updated in the ETCD server
+
+Only once it is updated in the ETCD server, is the change considered to be 
+complete. DEpending on how you setup your cluster, ETCD is deployed differenty.
+
+Two types of kubernetes deployment
+one deployed from scratch and another using kubeadm tool
+
+
+
+For example, ETCDCTL version 2 supports the following commands:
+
+etcdctl backup
+etcdctl cluster-health
+etcdctl mk
+etcdctl mkdir
+etcdctl set
+
+
+
+
+Whereas the commands are different in version 3
+
+etcdctl snapshot save
+etcdctl endpoint health
+etcdctl get
+etcdctl put
+To set the right version of API set the environment variable ETCDCTL_API command
+
+export ETCDCTL_API=3
+
+
+
+When the API version is not set, it is assumed to be set to version 2. And version 3 commands listed above don’t work. When API version is set to version 3, version 2 commands listed above don’t work.
+
+Apart from that, you must also specify the path to certificate files so that ETCDCTL can authenticate to the ETCD API Server. The certificate files are available in the etcd-master at the following path. We discuss more about certificates in the security section of this course. So don’t worry if this looks complex:
+
+--cacert /etc/kubernetes/pki/etcd/ca.crt
+--cert /etc/kubernetes/pki/etcd/server.crt
+--key /etc/kubernetes/pki/etcd/server.key
+So for the commands, I showed in the previous video to work you must specify the ETCDCTL API version and path to certificate files. Below is the final form:
+
+kubectl exec etcd-controlplane -n kube-system -- sh -c "ETCDCTL_API=3 etcdctl get / \
+  --prefix --keys-only --limit=10 / \
+  --cacert /etc/kubernetes/pki/etcd/ca.crt \
+  --cert /etc/kubernetes/pki/etcd/server.crt \
+  --key /etc/kubernetes/pki/etcd/server.key"
+
+
+
+
+------------------------------------------------------------------------------------------------------
+
+
+Kube Api Server
+
+Kube-apiserver is the primary management component in kubernetes.
+
+When you run a kubectl command the kubectl utility is infact reaching to the
+kube api-server
+
+The kube-apiserver first authenticates the request and validates it. THen it
+retieves the data from the ETCD cluster and responds back with the requested 
+information.
+
+You don't really need dyo use the kubectl command line, Instead you could also
+invke the api directly by sending a post request.
+
+
+For example
+The api server creates a pod object without assigning it to a node updates the 
+information in the ETCD server update the user that the Pod has been created.
+
+The scheduler continuously monitors the api server and realizes that there is
+new pod with no node so it will schedule the pod to the node and communicates 
+that back to the kube-apiserver.
+
+The apiserver then updates the information in the etcd cluster. The api server 
+then passes that information to the kubelet in appropriate worker node
+
+The kubelet then creates the pod on the node and instructs the container runtime
+engine to deploy the application image
+
+Once done the kubelet updates the status back to the apiserver and the api server
+then updates the data back in the etcd cluster
+
+
+
+
+----------------------------------------------------------------------------
+
+
+
+
+Kube Controller manager
+
+
+It controls the various controller in Kubernetes.
+
+A controller is like an office or department within the master ship that have 
+their own set of responsibilities. Such as an office for the ships would be 
+responsible for monitoring and taking necessary action about the ships 
+
+Whenever a new ship arrives or when a ship leaves or get destroyed another office
+could be one that manages the containers on the ships they take care of containers
+that are damaged or full of ships
+
+So these officers are no.1 continuously on the lookout for the status of the ship
+and 2 take necessary action to remediate the situation. 
+
+In the kubernetes term a controller is a process that continuosly monitors the state
+of various components within the system and works towards bringing the whole 
+system to the desired functioning state 
+
+For example the node controller is responsible for monitoru=ing the status
+of the nodes and taking necessary action to keep the application running.
+It does that through the kube api server 
+
+The node controller checks the status of the nodes every 5 seconds. That way 
+the node controllerr can monitor the health of the nodes if it stops receiving
+heartbeat from the node, the node is marked as unreachable but it waits for
+40s before marking it unreachable after the node is marked as ureachable it
+gives five minutes to come back up if it doesn't, it removes the pods assigned 
+to that node and provisons them on the healthy ones . If the pods are part of 
+replica set 
+
+
+Replication Controller
+It is responsible for monitoring the status of replicas set and ensuring that
+the desired number of pods are running. If the pod dies it creates another one
+
+
+
+
+
+
+
+
+
+
+----------------------------------------------------------------------------------------Core
+			Cluster Maintenance
+
+
+OS Upgrades
+You have a cluster with a few nodes and pods serving application , What happens 
+when one of the nodes goes down , Ofcourse the pods on the nodes are not accessible
+
+Now, depending upon how you deploy those pods your users may be impacted
+
+For example, since you have multiple replicas of the blue pod , the users accessing the blue 
+application are not impacted as they are being served through the other blue pod
+thats online , the green pod get impacted because there is only green pod
+
+
+If the node came back online immediately then the kubectl process starts and
+the pods come back online 
+
+If the nodes was down for more than five minutes then the pods are terminated 
+from that node . Kubernetes considered as the node is dead
+
+If the pods were part of a replica set then they are recreated on other nodes
+WHen the node come back online  after the pod eviction timeout 
+
+
+
+---------------------------------------------------------------------------------------------
+
+Backup and Restore Methods
+
+--------------------------------------------------------------------------------------------------------------
+
+
+Networking
+
+
+Prerequisite
+
+Switching
+it is used to deliver the packets within the same network
+
+
+Routing
+It helps to deliver the packets with two different network
+
+Gateway
+Gateway is a function (role) that connects two different networks.
+👉 It acts as a middleman for communication between different networks.
+👉 Without a gateway, one network CANNOT talk to another network!
+
+Commands
+ip link - is to list and modify interfaces on the host
+ip addr - to see the IP addresses assigned to those interfaces 
+ip addr add - is to see the IP addresses assigned to those interfaces
+
+
+
+Cluster networking
+the k8s consists of master and worker node. Each node must have at least one interface connected to a network. Each interface must have an address configured. The hosts must have unique hostname set as well as unique MAC address. You should note this especially if you created the VMs by cloning from existing ones. 
+
+
+
+POD networking
+
+
+------------------------------------------------------------------------------------------------------------------
+
+
+VPA -vertical pod autoscaling
+
+FEATURE_GATES=InPlacePodVerticalScaling=true
+---------------------------------------------------------------------------
+					TROUBLESHOOTING
+
+
+
+WORKER NODE FAILURE
+
+1. Kubelet is not ready
+
+
+Step1: Check the status of the nodes:
+
+controlplane:~> kubectl get nodes
+NAME           STATUS     ROLES           AGE   VERSION
+controlplane   Ready      control-plane   19m   v1.27.0
+node01         NotReady   <none>          19m   v1.27.0
+
+controlplane:~> 
+Step 2: SSH to node01 and check the status of the container runtime (containerd, in this case) and the kubelet service.
+
+ systemctl status containerd
+
+ systemctl status kubelet
+
+ systemctl start kubelet
+
+ systemctl status kubelet
+
+node01 should go back to ready state now.
+
+
+
+
+
+2.
+
+
+kubelet has stopped running on node01 again. Since this is a systemd managed system, we can check the kubelet log by running journalctl command. Here is a snippet showing the error with kubelet:
+
+
+root@node01:~# journalctl -u kubelet 
+.
+.
+May 30 13:08:20 node01 kubelet[4554]: E0530 13:08:20.141826    4554 run.go:74] "command failed" err="failed to construct kubelet dependencies: unable to load client CA file /etc/kubernetes/pki/WRONG-CA-FILE.crt: open /etc/kubernetes/pki/WRONG-CA-FILE.crt: no such file or directory"
+.
+.
+
+
+There appears to be a mistake path used for the CA certificate in the kubelet configuration.
+
+This can be corrected by updating the file /var/lib/kubelet/config.yaml as follows: -
+
+  x509:
+    clientCAFile: /etc/kubernetes/pki/WRONG-CA-FILE.crt
+
+
+Update the CA certificate file WRONG-CA-FILE.crt to ca.crt.
+
+Once this is fixed, restart the kubelet service, (like we did in the previous question) and node01 should return back to a working state.
+
+
+
+
+3.
+\
+
+Once again the kubelet service has stopped working. Checking the logs, we can see that this time, it is not able to reach the kube-apiserver.
+
+
+
+root@node01:~# journalctl -u kubelet 
+.
+.
+.
+May 30 13:43:55 node01 kubelet[8858]: E0530 13:43:55.004939    8858 reflector.go:148] vendor/k8s.io/client-go/informers/factory.go:150: Failed to watch *v1.Node: failed to list *v1.Node: Get "https://controlplane:6553/api/v1/nodes?fieldSelector=metadata.name%3Dnode01&limit=500&resourceVersion=0": dial tcp 192.24.132.5:6553: connect: connection refused
+.
+.
+.
+
+
+As we can clearly see, kubelet is trying to connect to the API server on the controlplane node on port 6553. This is incorrect.
+To fix, correct the port on the kubeconfig file used by the kubelet.
+
+apiVersion: v1
+clusters:
+- cluster:
+    certificate-authority-data:
+    --REDACTED---
+    server: https://controlplane:6443
+
+
+Restart the kubelet service after this change.
+
+systemctl restart kubelet
+
+
+-----------------------------------------------------------------------------------------------------------------
+
+						SECURITY
+
+
+
+
+
+
+
+------------------------------------------------------------------------------------------------------------------
+
+
+						REVISION
+
+
+SCHEDULING
+
+
+MANUAL SCHEDULER - if scheduler is not present u have define where the pod needs to be schedule . You have to define in the yaml file nodeName: by this way we can able to schedule the pod
+
+
+DAEMON SET - it is like replicaset, it helps you deploy multiple instances of pod. But it runs one copy of your pod on each node in cluster, whenever a new node is added to the cluster a replicas of the pod is automatically added to that node when the node is removed the pod is automatically removes
+
+Use case of daemon set
+you would like to deploy monitoring agent or log collector on each of your nodes in the cluster so we can monitor the cluster better
+
+
+
+STATIC PODS - what if there is no master node there is only one node that is worker node components are kubelet and cri how the pod will be run 
+you can configure the kubelet to read the pod definition files from a directory on the server designed that os /etc/Kubernetes/manifests here we can store the information about the pods . The kubelet periodically checks this directory for files reads these files and create pods on the hosts Not only does it create the pod it can ensure that the pods stays alive if the application crashes, the kubelet attempts to restarts it , if we change the file the kubelet recreates the pod for those files, If we remove the file from the directory the pod is deleted automatically
+
+We can able to create the pod by this way not the replicaset or deployments
+
+
+USE CASES STATIC POD
+since static pod are not dependent on the k8s control plane, you can use static pods to deploy the control plane components itself as pods on a node. 
+
+Start by installing kubelet on all the master node then create pod definition files that uses docker images of the various control plane components such as apiserver, controller, etcd etc.
+
+place the definition files in the designed manifest folder. And kubelet takes care of deploying the control plane components themselves as pods on the cluster. This way u dont have to download the binaries configures services or worry about so the services is crashing. if any if the services were to crash since it is static opod it will automatically be restarted by the kubelet
+
+
+
+
+------------------------------------------------------------------------------------------------------------------
+
+
+						CLUSTER MAINTENANCE
+
+
+OS UPGRADES 
+
+k cordon node1 - we cannot schedule new pods
+k drain node1 - shift the pods to another nodes
+k uncordon node1 - now we can able to schedule the pods
+
+
+CLUSTER UPGRADE
+
+apt-get upgrade -y kubeadm=1.12.0
+kubeadm upgrade apply v1.12.0
+
+apt-get upgrade -y kubelet=1.12.0
+systemctl restart kubelet
+
+BBNPS9535F
+
+RESTORE AND BACKUP METHODS
+ ETCDCTL_API=3 etcdctl --endpoints=https://[127.0.0.1]:2379 \
+--cacert=/etc/kubernetes/pki/etcd/ca.crt \
+--cert=/etc/kubernetes/pki/etcd/server.crt \
+--key=/etc/kubernetes/pki/etcd/server.key \
+snapshot save /opt/snapshot-pre-boot.db
+
+
+
+First Restore the snapshot:
+
+root@controlplane:~# ETCDCTL_API=3 etcdctl  --data-dir /var/lib/etcd-from-backup \
+snapshot restore /opt/snapshot-pre-boot.db
+
+Next, update the /etc/kubernetes/manifests/etcd.yaml
+
+We have now restored the etcd snapshot to a new path on the controlplane - /var/lib/etcd-from-backup, so, the only change to be made in the YAML file, is to change the hostPath for the volume called etcd-data from old directory (/var/lib/etcd) to the new directory (/var/lib/etcd-from-backup).
+
+
+-------------------------------------------------------------------------------------------------------

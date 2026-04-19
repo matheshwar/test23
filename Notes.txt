@@ -1,0 +1,514 @@
+install awscli in mobaxterm
+sudo snap install aws-cli --classic
+__________________________________________________________________________________________________
+
+Networking Basics
+what is network
+we have two computers A and B laptops,desktop, Vms on the cloud,Whatever
+
+How does system A reach B
+We connect them to a switch and the switch creates network containing the two
+systems. To connect them to a switch, we need an interface on each Host.
+Physical or virtual depending on the host. To see the interface of the host
+we use the IP link command. In this case, we look at the interface named ethO
+that we will be using to connect to the switch. 
+
+A router helps connect two networks together. t is an intelligence device,
+so think of it as another server with many network ports. Since it connects to the two 
+separate networks
+
+
+_______________________________________________________________________________________________-____
+
+Python Basics
+
+
+Literals
+there are four type of literals
+Integer
+Floating point numbers
+strings
+boolean
+
+
+Arithmetic Operators - add+,sub-,mul*,div/,floor div // , modulo%, Exponential **
+
+
+_____________________________________________________________________________________________________________________________
+
+
+commands
+
+
+ls-list
+vim-create and open file
+touch - create a file
+mkdir - make directory
+pwd - present work directory
+cd - change directory
+cd .. - goback
+nproc - no. of cpu working
+rm -rf -- delete the directory
+df -g -- disk space
+free -g -- memory
+ps -ef -- running process
+ps -ef | greo "----"  --  to find specific process running
+set -x -- debug mode
+set -e -- exit when the script is error
+set -o pipefail -- 
+cat - read and display
+curl - takes the info from the internet
+wget - download the file
+sudo su -   --switch to root users
+find -
+-----------------------------------------------------------------------------------------------------------------------
+
+
+						GIT
+git add "name of the file"
+git commit --version of the program -git commit -m " "
+git push - deploy
+git branch - use to branching
+git log - to see the commit
+git diff - to see the changes
+git checkout -branching
+
+if u create multiple commit and u want to go the first commit means use this command 
+git reset --hard (commit id)
+
+to create a branch - git checkout -b (name for the branch)
+
+to merge the branching to the master 
+
+
+
+git merge - we dont get linear commit history
+git rebase- use to show the linear commit history
+git cherry-pick - its easy to merge one r two , more than that it is difficult
+
+git clone vs git fork
+downloading repository is git clone
+create a copyof the repository is git fork
+
+---------------------------------------------------------------------------------------------------
+
+
+to create a new branch
+git branch (branchname)
+
+switch to the existing branch
+git checkout (branchname)
+
+create a new branch and switch to it
+git checkout -b (branchname)
+
+to delete a branch
+git branch -d (branchname)
+
+List all branches
+git branch
+__________________________________________________________________________________________________________________________
+
+
+https://www.youtube.com/watch?v=leWJypzVyQ4&list=PLdpzxOOAlwvIKMhk8WhzN1pYoJ1YU8Csa&index=17
+
+
+						AWS Services For DevOps
+
+
+1.EC2(Live Project Deployment)
+2.VPC-Virtual Private Cloud
+3.EBS(Volume)
+4.S3(Storage)
+5.IAM(Identity and Access Management)
+6.Cloud Watch(monitoring)
+7.LAMBDA(Serverless)-it is used for short action,functionality
+8.Cloud Build Services-
+9.AWS Configuration
+10.Billing & Costing
+11.AWS KMS(Key Management Services)-
+12.Cloud Trail
+13.**AWS EKS(ELASTIC KUBERNETES SERVICE)
+14.FARGATE,ECS
+15.ELK
+
+
+
+________________________________________________________________________________________________________________________________________________________________________
+
+
+
+				
+						Configuration management 
+
+configuration management tools
+
+
+1.Puppet
+2.Salt
+3.Ansible
+4.Salt
+
+
+among these tools ansible is better than the other tools
+
+
+Ansible Disadvantage
+
+
+1.with windows users
+2.Debugging
+3.performance
+
+this has to improve in ansible
+
+
+Programming language used in ansible is python
+
+
+
+Is ansible only for config mang? No
+It is a powerfulautomation tool
+Provisioning,Deployment,network automation
+
+
+Day-2
+
+Passwordless authentication in two  ways by ssh copy id
+1.by password
+2.ssh key
+
+
+Writing yaml file
+intially we want to write --- which indicates this is yaml file
+
+
+____________________________________________________________________________________________________________________________________________________________________________
+
+
+
+							Terraform
+
+
+
+
+1.Write
+2.Plan
+3.Apply
+
+companies are doing hybrid cloud model that is depending upon the requirements they use a part in aws and another part in azure
+For storage - AWS
+For DevOps  - Azure
+To solve the problem for to learn so many things Terraform is introduced 
+
+Terraform basically runs on 4 commands
+
+terraform init -initialize
+terraform plan - Dry run
+terraform apply
+terraform destroy
+
+
+constant terraform syntax
+terraform{
+	required_providers{
+		aws={
+			source,version
+		}
+	}
+	required version
+}
+we should not save the state file in our local machine, source code , we should store it in remote
+always store ur state file in s3
+when we store the state file in locally it will run through some error if we put the in s3 whenever someone is trying to 
+modify the file the terraform will automatically update in s3 
+__________________________________________________________________________________________________-_______________________
+
+						CICD
+1.CI- Continuous Integration - is a process of integrate a set of tools that we follow before delivering the project to the
+customer
+2.CD-Continuous Delivery - where we deploy the application in a platform
+
+
+app->git->jenkins->->dev->->stage->->production
+
+Screenshot-jenlins pipeline
+
+Jenkins VS Github Action
+github action is good when it is open source, public project
+jenkins is good when it is private project 
+
+
+CICD interview que
+https://www.youtube.com/watch?v=LAYV7x_aIC0&list=PLdpzxOOAlwvIKMhk8WhzN1pYoJ1YU8Csa&index=26
+
+____________________________________________________________________________________________________________________________
+
+
+
+
+						Docker
+
+vm has full os where container doesn't have.
+most of the companies use containers in vm instead of using physical server
+containers are light weight in nature they dont have a complete os
+
+container is ephemeral(short life) in nature
+
+Containerization is a concept then docker is a platform implements containerization
+
+Docker daemon is the heart of docker
+
+if the docker daemon is failure the docker will stop functioning
+
+
+Docker Registries- It stores docker images , where we can share the images to the world
+
+docker file - is a set of instruction where we share it to the docker daemon
+
+GITHUB VS DOCKERHUB
+
+github is used to stores ur source code
+dockerhub is a version control for our docker images
+
+
+sudo systemctl status docker -to check the status
+sudo usermod -aG docker ubuntu -giving access
+
+Distroless image is a very minimalist image
+
+scratch is the minimalist imgae
+
+bind mounts - it will bind the folder on the container with a folder on the host
+command: docker run -d --mount source=mathesh,target=/app nginx:latest
+
+to create docker volume : docker volume create (name)
+
+
+Docker Network
+there is a host in the host docker is installed and there are two containers frontend and backend container
+communication  between them is called docker network
+scenario 1 is they have good communication
+scenario 2 is they have are completely isolated
+
+the default networking in docker is bridge networking
+
+the eth0 of the host is diff from the container eth0 --there is a subnet difference if we try to ping from host to
+container there will be network failure to solve this problem , whenever we create a container docker create a virtual eth
+and this is calledd as bridge networking
+
+HOST NETWORKING
+whenever we create a container docker will bind the host network to the container -- but this a problematic approach
+
+
+Problem in docker is single host, auto healing ,auto scaling
+
+
+________________________________________________________________________________________________________________________________
+
+						KUBERNETES
+
+Kubernetes is a container orchestration platform
+
+Kubernetes is a cluster
+
+Kubernetes architecture
+kubernetes simple thing is pod,in docker simple thing is container
+kubelet which is responsiblefor maintaining pod
+
+kubernetes components
+control
+kube-proxy - is responsible for the networking,it uses ip table on the linux machine
+kubelet - is responsible for pod , which ensure that  the pod is running or not if not it will take the necessary action
+container runtime- responsible for running the container
+master
+api server
+scheduler
+etcd
+controller manager
+cloud control manager
+
+CCM-Cloud COntroller Manager
+
+___________________________________________________________________________________________________________________
+
+
+
+Kubernetes architecture
+
+Node(worker node)(minions)- is a machine which physical or virtual , where containers is launched by the kubernetes
+what if our node gets failed the application will go down, so here comes cluster
+
+Cluster - cluster is a set of nodes grouped together where one goes down other node will still work, who is responsible for the 
+cluster 
+
+Master - is another node with kubernetes is installed in it and it is configured as master , it watches the node in the cluster
+and is responsible for the orchestration  on the containers of the worker node
+
+
+
+Components
+API server - it acts as the frondend in k8s,the users,management devices,command line interfaces all talk to the api server
+to interact with k8s cluster
+
+etcd - is a key store, is a distributed reliable key value store used by k8s to store all data used  to manage the cluster
+if there are many nodes and master in a ckuster etcd store all the information on all the nodes in the cluster in a responsible
+manner, etcd is responsible for implementing locks within the cluster to ensure that no conflictsbetween the masters
+
+
+kubelet - is a agent which present in every node in the cluster . is responsible for making sure that the containers are running
+on the nodes as expected
+
+container runtime - is used to run containers
+
+controller - it is the brain behind theorchestration . they are responsible for noticing and responding when nodes,
+containers, or end points goes down , the controllers make decision to bring up new containers in such cases
+
+scheduler - the scheduler is responsible for distributing the work or containers . It looks for newly created containers
+and assign them to nodes
+
+
+master components - api server, etcd , controller , scheduler 
+worker components - kubelet , container runtime
+
+
+kubectl - kubectl tool is used to deploy and manage application on a k8s cluster to get a cluster information , to get the 
+status of the nodes in the cluster and manage other things
+
+the kubectl run command is used to deploy an application on the cluster
+
+kubectl cluster-info command is used to view information about the cluster
+
+kubectl get nodes - used to list all the nodes part of the cluster
+
+
+
+KUBERNETES CONCEPTS
+
+
+PODS
+K8s does not deploy containers directly on the worker node, the containers are encapsulated into ak8s object known as pods
+A pod is a single instance of an application
+A pod is a smallest obj that you can create in k8s
+
+pods usually have a 1-1 relationship with containers running ur application to scaleup , u create a new pods and to scale down 
+you delete existing u do not add additional containers to an existing pod to scale ur app
+
+
+
+
+
+
+YAML
+ is a key value pair
+Fruit: apple
+
+for array/list
+Fruits:
+-  apple
+-  orange
+
+
+for dictionary
+banana: 
+    calories: 
+     protien:
+
+YAML FOR KUBERNETES
+required fields
+apiVersion    
+kind - refers to the type of object that we are creating  (pod,service,replicaset,deployment) 
+metadata - data about the object
+spec
+
+
+
+
+
+Replication controller
+the repication controller helps us run multiple instances of a single pod in a k8s cluster thus provide high availability
+
+
+
+replication controller vs replica set
+replication controller is the older tech that is being replaced by replica set
+replica set is the new way to setup replication
+
+
+
+Rollout
+when we first create a new deployment,it triggers a rollout a new rollout creates a new deployment
+in future the application is upgraded , a new rollout will trigger and a new deployment  is created
+
+
+
+
+Kubernetes networking
+Ip address is assigned to the pod
+
+there are two different nodes and they have same internal address and two ip add of the pod is same,when the nodes are part of the same 
+cluster the parts have the same ip address assigned to them that will lead to ip conflicts in the network, that is the
+problem, when the kubernetes cluster is setup kubernetes does not automatically set up any kind of networking to handle
+this issues, kubernetes expect us to set up networking to meet certain fundamentals requirements
+
+
+
+kubernetes services
+
+services enables the front end application to be made available to end users
+it helps communication between backend and frontend parts and helps in establishing connecctivity to an external data source
+services enables loose coupling between micro services in our application
+
+k8s services is an object just like parts replica set or deployment that we worked with before
+one of its use cases is to listen the pod on the node and forward request on that pod to a pod on the pod running the application
+
+
+
+services types
+node port
+node port where the services makes an internal port accessible on a port on the node
+
+cluster IP
+the services creates a virtual ip inside the cluster to enable communication between diff services
+
+Load balancer
+it provisons a load balancer for our application in supported clod providers
+
+
+
+
+__________________________________________________________________________________________________________________________
+
+
+kubernetes command
+
+
+Pods
+kubectl get pods: List all running pods
+kubectl describe pod <pod_name>: Show details about a pod
+kubectl logs <pod_name>: View logs from a pod
+kubectl exec <pod_name> -it /bin/bash: Execute a command in a pod
+
+Deployments
+kubectl get deployments: List all deployments
+kubectl describe deployment <deployment_name>: Show details about a deployment
+kubectl rollout status <deployment_name>: Check rollout status of a deployment
+kubectl rollout undo <deployment_name>: Undo a rollout
+
+Services
+kubectl get services: List all services
+kubectl describe service <service_name>: Show details about a service
+
+
+Nodes
+kubectl get nodes: List all nodes
+kubectl describe node <node_name>: Show details about a node
+
+
+Other
+kubectl apply -f <config_file>: Apply a configuration from a file
+kubectl delete <resource_type> <resource_name>: Delete a resource
+kubectl scale <resource_type> <resource_name> --replicas=<count>: Scale a resource 
+________________________________________________________________________________________________________________________________
+Completed topics- Shell Scripting , Git,Config mang with ansible,Terraform,CICD,Jenkins,Proj mang tool for devops Jira,
+need to complete- Docker,Kubernetes

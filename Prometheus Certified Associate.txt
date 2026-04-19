@@ -1,0 +1,460 @@
+						PromQL			
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+🔹 Basic Prometheus Questions
+1. What is Prometheus?
+🔹 Answer: Prometheus is an open-source monitoring and alerting system developed by SoundCloud. It collects metrics from configured targets, stores them as time-series data, and allows querying using PromQL. It is widely used in cloud-native environments, especially with Kubernetes.
+
+2. How does Prometheus collect metrics?
+🔹 Answer:
+
+Prometheus pulls metrics from target endpoints over HTTP.
+Each monitored system runs an exporter that exposes metrics at an endpoint like http://localhost:9100/metrics.
+Prometheus scrapes these metrics at a defined interval.
+Example:
+
+scrape_configs:
+  - job_name: "node"
+    static_configs:
+      - targets: ["localhost:9100"]
+
+3. What are the main components of Prometheus?
+🔹 Answer:
+
+Prometheus Server – Collects and stores metrics.
+Exporters – Expose system or application metrics (e.g., Node Exporter).
+Alertmanager – Handles alerts and routes them (email, Slack, etc.).
+Pushgateway – Used for short-lived jobs (e.g., batch jobs).
+PromQL – Query language for extracting and visualizing metrics.
+
+
+4. What is an Exporter in Prometheus?
+🔹 Answer: An Exporter is a software component that collects system or application metrics and exposes them in a Prometheus-compatible format.
+
+Example Exporters:
+
+Node Exporter – Collects system metrics like CPU, RAM, Disk.
+cAdvisor – Monitors Docker containers.
+Blackbox Exporter – Checks network endpoints.
+
+
+5. Where does Prometheus store data?
+🔹 Answer: Prometheus stores data in a Time-Series Database (TSDB) on disk.
+
+Default retention: 15 days
+Can be changed with:
+
+--storage.tsdb.retention.time=30d
+🔹 PromQL & Metrics Questions
+
+
+6. What are the types of Prometheus metrics?
+🔹 Answer:
+
+Counter – Always increases (e.g., request count).
+Gauge – Can increase or decrease (e.g., memory usage).
+Histogram – Measures distributions (e.g., request duration).
+Summary – Similar to histogram but calculates quantiles.
+
+
+7. Write a PromQL query to get CPU usage of a node.
+🔹 Answer:
+
+promql
+100 - (avg by (instance) (rate(node_cpu_seconds_total{mode="idle"}[5m])) * 100)
+💡 Explanation:
+
+node_cpu_seconds_total{mode="idle"} → Measures idle CPU time.
+rate(...[5m]) → Calculates CPU usage over 5 minutes.
+100 - (...) → Converts idle time to CPU usage percentage.
+
+
+8. How to find the top 5 memory-consuming pods in Kubernetes?
+🔹 Answer:
+promql
+topk(5, sum(container_memory_usage_bytes) by (pod))
+💡 Explanation:
+
+sum(container_memory_usage_bytes) by (pod) → Gets memory per pod.
+topk(5, ...) → Selects the top 5 pods with highest memory usage.
+9. What’s the difference between rate() and irate() in PromQL?
+🔹 Answer:
+
+rate() → Returns smoothed changes over a period (good for dashboards).
+irate() → Returns instant rate at a point in time (good for real-time alerts).
+Example:
+
+promql
+Copy
+Edit
+rate(node_network_receive_bytes_total[5m])
+irate(node_network_receive_bytes_total[5m])
+🔹 Alerting & Monitoring Questions
+10. How do you set up alerts in Prometheus?
+🔹 Answer: Define alert rules in alert_rules.yml:
+groups:
+  - name: instance_alerts
+    rules:
+      - alert: HighCPUUsage
+        expr: 100 - (avg by (instance) (rate(node_cpu_seconds_total{mode="idle"}[5m])) * 100) > 80
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "High CPU Usage detected on {{ $labels.instance }}"
+
+11. What is Alertmanager?
+🔹 Answer: Alertmanager handles alert notifications from Prometheus. It:
+Routes alerts to email, Slack, PagerDuty, etc.
+Silences and deduplicates alerts to avoid noise.
+
+12. What happens when an alert fires in Prometheus?
+🔹 Answer:
+Prometheus evaluates alert rules.
+If a condition is met, an alert is fired.
+Alertmanager routes the alert to the configured receiver (e.g., Slack, email).
+
+13. How do you configure Slack alerts in Alertmanager?
+🔹 Answer: Edit alertmanager.yml:
+
+receivers:
+  - name: "slack"
+    slack_configs:
+      - channel: "#alerts"
+        send_resolved: true
+        api_url: "https://hooks.slack.com/services/XXXX/XXXX/XXXX"
+Then restart Alertmanager.
+
+🔹 Advanced Prometheus & Kubernetes Questions
+14. How do you monitor a Kubernetes cluster with Prometheus?
+🔹 Answer: Use kube-prometheus-stack (Helm chart) or manually deploy Prometheus with ServiceMonitors.
+
+Example:
+
+yaml
+Copy
+Edit
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: my-app-monitor
+spec:
+  selector:
+    matchLabels:
+      app: my-app
+  endpoints:
+    - port: web
+15. What is the purpose of ServiceMonitors in Kubernetes?
+🔹 Answer: ServiceMonitors tell Prometheus which services to scrape. Instead of manually adding targets, you define a ServiceMonitor.
+
+16. How do you scale Prometheus?
+🔹 Answer:
+
+Use Thanos or Cortex for long-term storage & high availability.
+Shard metrics by splitting Prometheus instances.
+17. What is the retention period in Prometheus?
+🔹 Answer: Default is 15 days, configurable via:
+
+bash
+Copy
+Edit
+--storage.tsdb.retention.time=30d
+18. How do you handle high-cardinality metrics?
+🔹 Answer: High-cardinality metrics (too many unique labels) can slow down Prometheus.
+✅ Solution: Use relabel_configs to drop unnecessary labels.
+
+Example:
+
+yaml
+Copy
+Edit
+metric_relabel_configs:
+  - source_labels: [instance]
+    regex: ".*node.*"
+    action: drop
+🔹 Troubleshooting & Best Practices
+19. How do you debug Prometheus scraping issues?
+🔹 Answer:
+
+Check target status at http://localhost:9090/targets.
+Use PromQL:
+promql
+Copy
+Edit
+up
+If up == 0, Prometheus is not scraping the target.
+20. How do you reduce Prometheus storage usage?
+🔹 Answer:
+
+Reduce scrape interval in prometheus.yml:
+yaml
+Copy
+Edit
+scrape_interval: 30s
+Drop unused metrics using relabel_configs.
+
+
+
+------------------------------------------------------------------------------------------
+
+
+			Prometheus Fundamentals
+
+Prometheus use case
+
+We have got a couple of different data centers scattered across the country
+and we also have some services running on AWS or some cloud provider
+Ideally we want to be able to get some insight into all of these data centers
+as well as the cloud and collect metrics from all of these deifferent locations
+and then have them all presented on one clean dashboard
+
+This is something that we can do with prometheus. We could set a prometheus to 
+collect from multiple data centers and prometheus has builtin dashboarding utilities 
+that it can use to present all of that data in a single page 
+
+Now lets say that there have been several outages that have occured due to high
+memory on the server thats hosting our MySQl database And Our operation team 
+would like to be notified through email when the memory gets to 80% max capacity
+so that they can take a proactive measure  and resolve the issue before it actually
+impacts end users - This is all things that we can do with Prometheus,
+Prometheus has built in alerting so that it can track various metrics and 
+when those metrics cross a specific threshold they can generate alerts and 
+send those alerts through various different notifiers.
+
+
+-------------------------------------------------------------------------------------
+
+Prometheus Basics
+
+
+What is Prometheus?
+
+Prometheus is an open-source monitoring  tool that collects metrics data and 
+provide tools to visualize  the collected data
+
+In addition Prometheus you to generate alerts when metrics reach a user  specified
+threshold
+
+Prometheus collects metrics by scraping targets who expose metrics  through an
+HTTP endpoint.
+
+
+
+What kind of metrics can prometheus monitor
+CPU/ Memory utilization
+Disk Space
+Service uptime
+Application specific Data
+  Number of Exception
+  Latency
+  Pending request
+
+What type of data should Prometheus  not monitor
+Events 
+System Logs
+Traces
+
+
+--------------------------------------------------------------------------------------
+
+
+
+Prometheus Architecture 
+
+Within the main Prometheus component there's three part to it 
+
+And first one is going to be data retrieval worker.
+this worker is responsible for collectiong the metrics from the targets. Its 
+going to send the HTTP request out to your specific targets and collect the 
+metrics 
+Once it is collected the metrics it is going to store it within a time
+series database. This database is just where we store the metrics. 
+
+The final part of the prometheus server is going to be a HTTP server. 
+THis HTTP server is just there to allow us to retrieve the data because
+we are eventually going to want to actually take a look at the metrics 
+and visualize it We do that through the HTTP Server.
+We could say in a HTTP request to the HTTP server We are going to provide a query using
+its build in query language called PromQl
+
+
+----------------------------------------------------------------------------------------------
+
+Prometheus Configuration
+
+scrape_configs:
+  - job_name: 'nodes'
+    scrape_interval: 30s - scrape_interval: Defines how frequently Prometheus will scrape metrics from the specified target (30 seconds in this case).
+    scrape_timeout: 3s - Sets the timeout for the scraping process (3 seconds here) 
+    scheme: https -  Indicates the protocol to use for scraping (https in this example).
+    metrics_path: /stats/metrics - : Specifies the path where Prometheus will look for metrics (in this case, /stats/metrics).
+    static_configs: - Provides a static list of targets (your example uses a single IP 10.231.1.2:9090).
+	- targets: [10.231.1.2:9090]
+
+
+--------------------------------------------------------------------------------------------------
+
+
+Authentication & Encryption
+
+Lets gets go over what is authentication and encryption and what does it actually try to
+
+Prometheus has been set up to be able to scrape data from a node exporter.
+By default it doesn,t require any authentication. WHen you dont have 
+authentication what happens is anybody that has access to your target can also
+scrape the metrics. You may not want your metrics to be exposed out in the open like that
+because then anybody can potentially access it. You in general, want to be able to lock it down
+so that only yourself have access to it or your Prometheus server> THis is
+something that authentication solves. Now the second issues is that when 
+Prometheus sends data to and fromyour target. If somebody is able to capture 
+the packets as it traverses the network with the sniffer, they'll be able
+to read all of that data in plain text. Even if you setup authentication.
+If theyare able to capture the packets then they can see all the data itself.
+
+This is something that encryption solves just because if you encrypt the traffic
+then when they sniff the packets its going to be encrypted and they won't able 
+to make sense of it
+
+---------------------------------------------------------------------------------------------------
+
+Metrics
+
+Now a metric in Prometheus has three differenet properties
+<metric_name>[{<label_1=value_1>,<label_N=value_N>}]<metric_value>
+
+
+Timestamp
+when prometheus scrapes a target and retrieves metrics, it also stores
+the time  at which the metric was scraped as well.
+
+Prometheus time series
+A time series is just a stream of timestamped values sharing the same metric
+set of labels. its just really any metric with a unique set of labels, as we
+collected data for that over time thats going to be called a time series 
+
+Metric Attributes
+TYPE - specifies what type of metric
+HELP - description of what the metric is
+
+
+METRIC TYPE
+
+Counter
+Gauge
+Histogram
+Summary
+
+
+
+-------------------------------------------------------------------------------------------------
+
+PromQL
+
+Selectors and Matchers
+
+Label Matchers just allow us to match on specific labels of time series that 
+we're actually interested in.
+
+Two types od matchers
+= Exact match on a label value
+!= Negative equality matcher -  return time series that dont have the label
+=~ Regular expression matcher - matches time series with labels that match regex
+ex: a{device=~"/dev/sda.*"}
+!~ Negative regular expression matcher -  which dont match a regular expression
+ex: a{mountpoint!~"/boot.*"}
+
+Range Vector Selectors
+It returns all the values for a metric over a period of time
+ex: a{instance="node1"}[2m]
+------------------------------------------------------
+
+Modifiers
+
+Offset Modifiers
+To get historic data use an offset modifier after the label Matching
+ex: a{instance="node1"}offset 5m
+
+Time unit
+ms - milliseconds
+s - seconds
+m - minutes
+h - Hours
+d - Days
+w - weeks
+y - years,which have 365 days
+
+
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+Prometheus Architecture
+
+
+"We are running Prometheus inside Kubernetes. It talks to the Kubernetes API server to discover targets and scrapes metrics, storing them in its TSDB. For short-lived jobs that finish too quickly, we use Pushgateway — the job pushes metrics to Pushgateway, and Prometheus scrapes them from there.
+
+We can use PromQL in the Prometheus UI to query the stored metrics. We also define alerting rules in Prometheus. When a rule is triggered, it sends the alert to Alertmanager, which routes it to notification services like Email or Slack.
+
+----------------------------------------------------------------------------------------------
+
+
+what is Prometheus?
+
+Prometheus is an open-source monitoring and alerting tool that stores metrics as time series data. It collects metrics by sending HTTP requests to endpoints like /metrics exposed by exporters or services. The collected data is stored in its built-in time-series database (TSDB)
+
+
+--------------------------------------------------
+
+What is the role of Pushgateway in Prometheus? When and why do we use it?
+
+"Pushgateway is used for short-lived jobs like cronjobs that finish quickly. Since Prometheus works on a pull model and scrapes at intervals (e.g., every 15s), it might miss metrics from such fast jobs. Instead, the job pushes its metrics to the Pushgateway, and Prometheus scrapes the metrics from Pushgateway and stores them in TSDB."
+
+-------------------------------------------------------
+
+What is Service Discovery in Prometheus? How does it find targets inside Kubernetes?
+
+In Kubernetes, Prometheus runs as a pod and talks to the Kubernetes API server to discover targets automatically. This process is called Service Discovery. Prometheus uses the Kubernetes API to get the list of pods, services, nodes, etc., and automatically updates its scrape targets based on labels and annotations. This way, we don’t need to manually configure every IP or endpoint — it dynamically finds and scrapes them.
+
+---------------------------------------------------------
+
+What is Alertmanager? How does Prometheus send alerts to it? What can Alertmanager do?
+Alertmanager is a separate component in the Prometheus ecosystem responsible for handling alerts. We define alerting rules in Prometheus configuration. When a rule is triggered, Prometheus sends the alert to Alertmanager. Alertmanager manages those alerts by grouping, silencing, and routing them to various receivers like email, Slack, PagerDuty, etc.
+
+-----------------------------------------------------------
+
+ Difference between rate() and increase()
+rate() calculates the average per-second increase of a counter over a time range (used for instant rate).
+
+increase() gives the total increase of a counter over that time range (used for cumulative count).
+
+-----------------------------------
+
+How to monitor a new app in Kubernetes with Prometheus
+Expose /metrics endpoint in your app
+
+Add annotations like prometheus.io/scrape: "true" on the pod/deployment
+
+Or create a ServiceMonitor CRD with label selectors
+
+Prometheus discovers and scrapes metrics automatically
+
+------------------------------------------------
+

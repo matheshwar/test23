@@ -1,0 +1,634 @@
+✅ What is an IP Address?
+"An IP address, or Internet Protocol address, is a unique number assigned to each device in a network. It identifies the device and enables communication between systems over a network. There are two main versions: IPv4 and IPv6. IP addresses can be public (for internet communication) or private (for internal network communication)."
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+✅ Concept 2: Subnetting & CIDR
+💡 What is Subnetting?
+Subnetting means dividing a large network into smaller logical networks (called subnets).
+
+🔧 Example:
+If you have a Class C network:
+192.168.1.0/24
+You can split it into:
+192.168.1.0/26
+192.168.1.64/26
+192.168.1.128/26
+192.168.1.192/26
+Each of these is a smaller subnet.
+
+
+📘 CIDR – Classless Inter-Domain Routing
+CIDR = a notation to define IP + subnet mask
+Format: IP/MASK
+Examples:
+192.168.1.0/24 → 255.255.255.0
+10.0.0.0/16 → 255.255.0.0
+So:
+👉 CIDR is the way we write subnetting info
+👉 Subnetting is the concept, CIDR is the notation
+
+
+🔍 Why Use Subnetting?
+Efficient IP usage
+Improve network security
+Reduce broadcast traffic
+Isolate departments (like dev, HR, finance)
+
+
+✅ Interview-Ready Answer:
+"Subnetting is the process of dividing a larger network into smaller networks called subnets. It helps improve IP address usage and security. CIDR stands for Classless Inter-Domain Routing and is used to represent IP addresses with their subnet mask in a format like 192.168.1.0/24. CIDR notation is used while performing subnetting."
+
+🧠 Bonus:
+CIDR	Hosts Usable
+/30	2
+/29	6
+/28	14
+/27	30
+/26	62
+/24	254
+/16	65,534
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+✅ Concept 3: Public IP vs Private IP
+🔓 Public IP Address
+Can be accessed from the internet
+Assigned by your ISP (Internet Service Provider)
+Unique globally
+Used for communication outside your local network
+Example: 8.8.8.8, 13.250.123.20
+
+🔒 Private IP Address
+Used within local networks (LAN)
+Not routable on the internet
+Reusable in many networks
+Devices with private IP need NAT to talk to internet
+
+✅ Private IP Ranges:
+Class	Range				Example
+A	10.0.0.0 – 10.255.255.255	10.0.0.5
+B	172.16.0.0 – 172.31.255.255	172.16.5.10
+C	192.168.0.0 – 192.168.255.255	192.168.1.100
+
+🧠 Interview-Ready Answer:
+"A public IP address is globally unique and can be accessed directly from the internet. It's assigned by an ISP and used for external communication. A private IP address, on the other hand, is used within a local network (like inside your home or office) and cannot be accessed from the internet directly. Private IPs need NAT (Network Address Translation) to communicate outside."
+
+⚒️ Commands to Try:
+# Check local (private) IP:
+ip a
+
+# Check public IP:
+curl ifconfig.me
+
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+ Concept 4: MAC Address vs IP Address
+🧠 1. What is MAC Address?
+Full form: Media Access Control Address
+It is the physical address (hardware ID) of a network interface card (NIC)
+
+Example: 00:1A:2B:3C:4D:5E
+Set by the manufacturer and stored in the NIC
+Like a permanent name tag for your network adapter
+
+🌐 2. What is IP Address?
+Full form: Internet Protocol Address
+It is the logical address given to your device to communicate in a network
+Can change dynamically (via DHCP) or be set statically
+
+🆚 MAC vs IP – Key Differences
+Feature		MAC Address		IP Address
+Type		Hardware Address	Logical Address
+Assigned by	Manufacturer		Network admin / DHCP
+Scope		Local Network only	Local + Internet
+Example		00:1A:2B:3C:4D:5E	192.168.1.10
+Changable?	Difficult		Yes
+Purpose		Device identity on LAN	Routing over network/internet
+
+🧪 Commands to See Them:
+# MAC Address:
+ip link show
+# or
+cat /sys/class/net/eth0/address
+
+# IP Address:
+ip a
+
+✅ Interview Answer:
+"A MAC address is a unique hardware address assigned to a network interface card by the manufacturer. It’s used for identifying devices at the data link layer inside a LAN. An IP address is a logical address assigned to a device for communication across networks. While the IP can change, the MAC is generally fixed."
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+✅ Concept 5: DNS (Domain Name System)
+📘 What is DNS?
+DNS (Domain Name System) is like the phonebook of the internet.
+It translates human-readable names (like google.com) into IP addresses (like 142.250.195.174), because computers only understand IPs — not names.
+
+🎯 Why DNS?
+Users can remember youtube.com better than 142.250.193.174
+DNS makes internet browsing user-friendly
+
+🔧 Example:
+When you type in browser:
+www.facebook.com
+
+➡️ DNS translates it to:
+157.240.22.35
+Then browser connects to that IP.
+
+🧰 Linux DNS Tools:
+nslookup google.com
+dig google.com
+ping google.com
+These tools will query DNS and show IP results.
+
+📂 DNS Config File in Linux:
+cat /etc/resolv.conf
+Output:
+nginx
+nameserver 8.8.8.8
+nameserver 1.1.1.1
+This shows which DNS server your system is using (here: Google DNS & Cloudflare DNS).
+
+✅ Interview-Ready Answer:
+"DNS stands for Domain Name System. It’s used to translate human-friendly domain names into IP addresses. For example, when we enter google.com, the DNS resolver finds the corresponding IP address and returns it, so the system can connect to that server. DNS helps simplify internet usage by avoiding the need to remember IPs."
+
+💥 Bonus: /etc/hosts vs DNS
+Feature		/etc/hosts			DNS
+Local file	Yes				No (network-based)
+Priority	Higher				Lower
+Scope		Only on local system		Global
+Usage		Manual testing or overrides	Default resolution
+
+✅ Try this:
+Check your DNS:
+cat /etc/resolv.conf
+
+Query DNS:
+dig google.com
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+✅ Concept 6: Routing Table & Default Gateway
+🛣️ What is a Routing Table?
+A routing table is like a map or traffic police for your Linux system — it tells the system how to reach other networks.
+Whenever your system wants to send data, it checks this table to decide which interface or next hop (gateway) to use.
+
+📘 Default Gateway:
+A default route used when no specific route is found
+Like: "If you don't know where to go → go to this address"
+This is usually your router or internet gateway
+
+🔧 Check Routing Table in Linux:
+ip route
+
+Example output:
+default via 192.168.1.1 dev eth0
+192.168.1.0/24 dev eth0 proto kernel scope link src 192.168.1.100
+🔍 Explanation:
+Route					Meaning
+default via 192.168.1.1 dev eth0	If no match, go via 192.168.1.1 using eth0
+192.168.1.0/24 dev eth0			For local LAN traffic, use eth0
+
+✅ Add a Custom Route (Example):
+sudo ip route add 10.0.0.0/24 via 192.168.1.1 dev eth0
+This means:
+“To reach 10.0.0.0/24 network, go through 192.168.1.1 using eth0”
+
+🧠 Interview-Ready Answer:
+"A routing table in Linux defines how network traffic should be directed. It contains rules that map destination IPs to network interfaces or gateways. The default gateway is used when there's no specific route — it's like a fallback route. We can view it using ip route."
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------
+
+🌐 What is NAT? (Network Address Translation)
+NAT allows a system in a private network (like 192.168.x.x) to access the internet using a public IP, without exposing the private IP to the outside world.
+
+🔁 How NAT Works:
+You’re inside private IP: 192.168.1.10
+You access google.com
+NAT device (usually router) changes your private IP → public IP (ex: 13.90.45.22)
+Google replies to public IP → NAT maps it back to you
+
+🔐 Purpose of NAT:
+Security: hides internal IPs
+Saves public IPs
+Enables internet access for all internal systems using one public IP
+
+✅ Interview Definition:
+"NAT stands for Network Address Translation. It allows systems in a private network to communicate with external networks (like the internet) by translating private IPs to a public IP, and vice versa. It helps in conserving public IPs and securing internal hosts."
+
+🔁 What is Port Forwarding?
+Port Forwarding is a technique used to forward a request from one port to another, usually from a public interface to a private system/service.
+
+🔧 Example:
+You want:
+Outside world to access your app on 192.168.1.100:8080
+But only port 80 is open publicly
+
+So you set:
+Port Forwarding: 
+PublicIP:80  →  192.168.1.100:8080
+➡️ When someone opens http://yourpublicip, NAT will forward that to your internal app running on port 8080.
+
+✅ Interview Definition:
+"Port forwarding maps a specific port on a public IP to a port on a private IP. For example, requests on public IP:80 can be forwarded to private IP:8080 where the service actually runs. This is useful for exposing internal services to the internet."
+
+🛠 Tools:
+Linux (with iptables):
+# Simple port forwarding rule example
+sudo iptables -t nat -A PREROUTING -p tcp --dport 80 -j REDIRECT --to-port 8080
+
+Summary:
+Term			Meaning						Example
+NAT			Maps private IP to public IP			192.168.1.2 → 13.90.45.22
+Port Forwarding		Maps public port to internal service		80 → 192.168.1.10:8080
+------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+✅ Concept 8: TCP vs UDP
+🌐 TCP – Transmission Control Protocol
+🧠 Reliable, connection-oriented protocol
+
+Ensures:
+Data arrives in order
+No packet loss (uses acknowledgements)
+Retransmits lost packets
+Slower, but reliable
+Used in apps where accuracy matters
+
+🔧 Examples:
+HTTP/HTTPS (Web)
+SSH
+FTP
+Email (SMTP, IMAP)
+
+🚀 UDP – User Datagram Protocol
+🔥 Fast, but unreliable
+No connection setup
+No guarantee of order or delivery
+No retransmission, no handshaking
+Best for speed over accuracy
+
+🔧 Examples:
+DNS (fast queries)
+Streaming (YouTube, Netflix)
+Online games
+VoIP (calls)
+
+🧠 Interview-Friendly Summary:
+"TCP is a connection-oriented, reliable protocol that ensures data is delivered in the correct order with acknowledgments and retransmission. UDP is connectionless and faster, but does not guarantee delivery or order. TCP is used where accuracy is critical, while UDP is used where speed is more important."
+
+🧪 Bonus Commands:
+# Check all TCP and UDP connections
+netstat -tuln
+
+
+📊 Quick Comparison Table:
+Feature		TCP				UDP
+Full Form	Transmission Control Protocol	User Datagram Protocol
+Type		Connection-oriented		Connectionless
+Reliability	Reliable (ACK, retransmit)	Unreliable
+Speed		Slower				Faster
+Use Case	Web, SSH, Email			Video, Games, DNS
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+🔒 What is SSL/TLS?
+SSL (Secure Sockets Layer) and TLS (Transport Layer Security) are cryptographic protocols used to encrypt communication between a client (like a browser) and a server.
+
+SSL is the older version
+TLS is the modern and secure version
+
+🔐 Why Use TLS/SSL?
+Prevents man-in-the-middle attacks
+Protects login data, credit card info, etc.
+
+Ensures:
+Confidentiality (data is hidden)
+Integrity (not modified)
+Authentication (you’re talking to the real server)
+
+🌐 HTTPS = HTTP + TLS
+When you see a website using https://, it means it's using HTTP over TLS
+The browser and server negotiate encryption before any real data is sent
+
+🔧 What Happens During TLS Handshake:
+Client says “Hi I support TLS”
+Server replies “Cool, here’s my certificate”
+Client checks certificate → trusts server
+Both agree on encryption keys
+Now all data is encrypted
+
+📜 Certificates:
+TLS uses X.509 certificates
+Issued by Certificate Authorities (CA) like Let’s Encrypt, DigiCert, etc.
+
+The cert contains:
+Domain name
+Public key
+Expiry date
+
+✅ Interview-Ready Answer:
+"SSL/TLS is a cryptographic protocol used to secure communication between client and server. TLS encrypts the HTTP communication to make it HTTPS. It ensures that the data is encrypted, cannot be read or modified by attackers, and verifies that the server is authentic using digital certificates."
+
+🔍 Bonus Command (Linux):
+Check certificate for a domain:
+openssl s_client -connect google.com:443
+
+----------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+✅ Concept 11: Firewall – Who Can Access & What We Can Access
+🔥 What is a Firewall?
+A firewall is like a security guard for your system or network — it controls incoming and outgoing traffic based on rules.
+Blocks unauthorized access
+Allows trusted communication
+
+🔁 Types of Rules:
+Rule Type	Controls
+Inbound		Who can access you
+Outbound	Whom you can access
+
+🎯 Example Rules:
+Allow SSH (port 22) from only your IP
+Deny all other incoming traffic
+Allow outgoing traffic to 80/443 (web)
+
+🔧 Firewall Tools in Linux
+1. iptables (Low-level, powerful)
+# Block all incoming
+sudo iptables -P INPUT DROP
+
+# Allow SSH from specific IP
+sudo iptables -A INPUT -p tcp --dport 22 -s 192.168.1.100 -j ACCEPT
+
+2. ufw (Uncomplicated Firewall – Easy mode)
+# Enable firewall
+sudo ufw enable
+
+# Allow incoming SSH
+sudo ufw allow ssh
+
+# Allow incoming HTTP
+sudo ufw allow 80
+
+# Deny all incoming by default
+sudo ufw default deny incoming
+
+
+🔍 Check Status:
+sudo ufw status verbose
+
+
+✅ Interview-Ready Answer:
+"A firewall is a network security system that controls incoming and outgoing traffic based on defined rules. It can block or allow traffic based on IP, port, or protocol. In Linux, tools like iptables and ufw are commonly used to configure firewalls."
+
+📌 Use Case Example:
+If you’re running a web server:
+Allow 80 and 443 (HTTP/HTTPS)
+Allow 22 (SSH) only from your IP
+Block everything else
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+❌ Mistake 1 — journalctl for service logs
+
+You answered:
+journalctl nginx
+
+Why wrong?
+journalctl needs -u <unit>
+"nginx" alone is not a valid unit name
+
+✔ Correct:
+journalctl -u nginx -xe
+Remember:
+-u = unit (service name)
+-xe = extra info + latest logs
+
+❌ Mistake 2 — Viewing last logs (missing filename)
+You answered:
+tail -n 50 -f
+Why wrong?
+File name missing
+Command incomplete
+
+✔ Correct:
+tail -n 50 -f /var/log/syslog
+
+Remember:
+tail always needs a file name
+
+❌ Mistake 3 — Find modified files in last 1 hour
+You answered:
+find / -type f mtime=1hr
+Why wrong?
+Wrong syntax
+
+mtime doesn’t accept time format like "1hr"
+Needs -mmin for minutes
+
+✔ Correct:
+find /home -type f -mmin -60
+
+Remember:
+
+mtime = days
+mmin = minutes
+
+❌ Mistake 4 — grep usage with cat
+
+You answered:
+
+cat app.log | grep "ERROR"
+
+Why wrong?
+
+Not case-insensitive
+
+UUOC (useless use of cat)
+
+✔ Correct:
+grep -i "error" app.log
+
+Remember:
+
+Always use grep file, not cat file | grep
+
+❌ Mistake 5 — Wrong command for routing table
+
+You answered:
+
+ufw table
+
+Why wrong?
+
+ufw = firewall
+
+Routing table is NOT firewall
+
+There is no command "ufw table"
+
+✔ Correct:
+ip route
+
+Remember:
+
+Routing = ip route
+Firewall = ufw
+
+❌ Mistake 6 — Wrong environment variable command
+
+You answered:
+
+rnv
+
+Why wrong?
+
+This command doesn’t exist
+
+✔ Correct:
+env
+
+Remember:
+
+env = environment variables
+
+❌ Mistake 7 — Wrong command to show IPs
+
+You answered:
+
+ip addr -h
+
+Why wrong?
+
+-h means help
+
+Doesn’t show IPs
+
+✔ Correct:
+hostname -I
+
+
+or
+
+ip -br a
+
+Remember:
+
+ip -br a = clean IP output
+
+❌ Mistake 8 — Wrong command to check DNS servers
+
+You answered:
+
+ping
+
+Why wrong?
+
+Ping tests connectivity
+
+Does NOT show DNS configuration
+
+✔ Correct:
+cat /etc/resolv.conf
+
+Remember:
+
+DNS Resolver file = /etc/resolv.conf
+
+❌ Mistake 9 — Wrong answer for ESTABLISHED connections
+
+You answered:
+
+ss -tlnp
+
+Why wrong?
+
+Shows only listening ports
+
+Does NOT show established connections
+
+✔ Correct:
+ss -tan | grep ESTAB | wc -l
+
+Remember:
+
+ESTAB is the keyword for active sessions
+
+❌ Mistake 10 — Wrong answer for searching text inside files
+
+You answered:
+
+find /etc -type w password
+
+Why wrong?
+
+-type w is invalid
+
+find cannot search inside file content
+
+Missing operator
+
+✔ Correct:
+grep -Ri "password" /etc
+
+Remember:
+
+Search inside files = grep
+Search file names = find
+
+❌ Mistake 11 — Wrong command for default gateway
+
+You answered:
+
+idk
+
+✔ Correct:
+ip route
+
+❌ Mistake 12 — Mistake on mounted filesystem question
+
+You answered:
+
+du -sh
+
+Why wrong?
+
+Shows directory usage, NOT mounted partitions
+
+✔ Correct:
+df -h
+
+Remember:
+
+df = disk free
+du = directory usage
+
+❌ Mistake 13 — Wrong extraction command
+
+You answered:
+
+tae -xcf
+
+Why wrong?
+
+Typo
+
+Wrong flags
+
+Invalid command
+
+✔ Correct:
+tar -xzf backup.tar.gz
+
+Remember:
+
+x = extract
+z = gzip
+f = file
